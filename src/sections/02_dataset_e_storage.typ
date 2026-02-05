@@ -49,11 +49,9 @@ Dalla pagina panoramica del mio Storage account, ho configurato i container per 
 
 Prima di procedere, ho verificato che il container `output` fosse vuoto.
 
-#screenshot(
-  "blob_container_output_empty.png",
-  "Container Output vuoto prima dell'esecuzione della pipeline",
-  "Azure Portal -> Storage Account -> Containers -> Output",
-  "Dimostrare lo stato iniziale pre-pipeline"
+#figure(
+  image("../assets/blob_container_output_empty.png", width: 90%),
+  caption: "Container Output vuoto prima dell'esecuzione della pipeline",
 )
 
 == Caricamento del Dataset (Upload)
@@ -68,18 +66,14 @@ Successivamente, ho caricato il file sorgente nel sistema.
 
 Una volta completato il caricamento, ho visto il file comparire nella lista dei blob.
 
-#screenshot(
-  "blob_container_input.png",
-  "Container Input con il file moviesDB.csv caricato",
-  "Azure Portal -> Storage Account -> Containers -> Input",
-  "Dimostrare il caricamento del dataset di partenza"
+#figure(
+  image("../assets/blob_container_input.png", width: 90%),
+  caption: "Container Input con il file moviesDB.csv caricato",
 )
 
 Per assicurarmi che il file fosse stato recepito correttamente dal sistema, ho cliccato sul nome del file `moviesDB.csv` per aprirne i dettagli. Nella scheda *Properties*, ho controllato la dimensione e i metadati di sistema standard (come il `Content-Type` e il `Last Modified`).
 
-#screenshot(
-  "blob_input_file_properties.png",
-  "Proprietà del file moviesDB.csv (size, last modified, metadata)",
-  "Azure Portal -> Input -> moviesDB.csv -> Properties",
-  "Base di confronto per la preservazione dei metadata"
+#figure(
+  image("../assets/blob_input_file_properties.png", width: 90%),
+  caption: "Proprietà del file moviesDB.csv (size, last modified, metadata)",
 )
