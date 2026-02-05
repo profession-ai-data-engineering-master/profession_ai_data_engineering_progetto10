@@ -1,11 +1,11 @@
-#import "../utils.typ": *
+﻿#import "../utils.typ": *
 
 = Output e Verifica
 
-Al termine dell'esecuzione della pipeline `PL_Movies_ETL`, verifichiamo il successo dell'operazione e la correttezza dei risultati.
+Al termine dell'esecuzione della pipeline `PL_Movies_ETL`, ho verificato il successo dell'operazione e la correttezza dei risultati.
 
 == Esecuzione della Pipeline
-Innanzitutto, dal monitoraggio di Azure Data Factory, confermiamo che la pipeline sia terminata con stato *Succeeded*.
+Innanzitutto, dal monitoraggio di Azure Data Factory, ho confermato che la pipeline fosse terminata con stato *Succeeded*.
 
 #screenshot(
   "adf_pipeline_run_succeeded.png",
@@ -15,7 +15,7 @@ Innanzitutto, dal monitoraggio di Azure Data Factory, confermiamo che la pipelin
 )
 
 == Verifica dell'Output
-Accedendo al container `output` via Azure Portal, verifichiamo la presenza del file elaborato.
+Accedendo al container `output` via Azure Portal, ho verificato la presenza del file elaborato.
 
 #screenshot(
   "blob_container_output_filled.png",
@@ -25,7 +25,7 @@ Accedendo al container `output` via Azure Portal, verifichiamo la presenza del f
 )
 
 == Controllo Qualità e Contenuto
-Aprendo l'anteprima del file (o scaricandolo), confermiamo che la trasformazione è avvenuta secondo i requisiti:
+Aprendo l'anteprima del file (o scaricandolo), ho confermato che la trasformazione è avvenuta secondo i requisiti:
 1. *Header*: Le colonne sono state rinominate correttamente in *Film*, *Genere*, *Valutazione*.
 2. *Filtro*: Tutte le righe visibili presentano una *Valutazione* superiore a 7.
 
@@ -37,7 +37,7 @@ Aprendo l'anteprima del file (o scaricandolo), confermiamo che la trasformazione
 )
 
 == Verifica Metadata
-Infine, controlliamo le proprietà del blob generato per assicurare che i metadati di sistema siano coerenti e preservati.
+Infine, ho controllato le proprietà del blob generato per assicurare che i metadati di sistema fossero coerenti e preservati.
 
 #screenshot(
   "output_file_properties_metadata.png",
@@ -51,4 +51,4 @@ Infine, controlliamo le proprietà del blob generato per assicurare che i metada
 ]
 
 == Conclusioni
-La pipeline ha dimostrato di poter automatizzare il flusso di pulizia e traduzione, riducendo l'intervento manuale e garantendo la qualità del dato per i processi a valle.
+Con questa pipeline ho dimostrato di poter automatizzare il flusso di pulizia e traduzione, riducendo l'intervento manuale e garantendo la qualità del dato per i processi a valle.

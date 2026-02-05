@@ -1,14 +1,14 @@
-#import "../utils.typ": *
+﻿#import "../utils.typ": *
 
 = La Pipeline in Azure Data Factory
 
 L'orchestrazione è gestita da una Pipeline ADF denominata `PL_Movies_ETL`.
 
 == Configurazione delle Risorse
-Per connettersi allo storage sono stati creati una connessione Linked Service e due Dataset.
+Per connettermi allo storage ho creato una connessione Linked Service e due Dataset.
 
 === Linked Service
-Il *Linked Service* stabilisce il collegamento sicuro verso l'Azure Blob Storage configurato in precedenza.
+Il *Linked Service* stabilisce il collegamento sicuro verso l'Azure Blob Storage che ho configurato in precedenza.
 
 #screenshot(
   "adf_linked_service_blob.png",
@@ -18,7 +18,7 @@ Il *Linked Service* stabilisce il collegamento sicuro verso l'Azure Blob Storage
 )
 
 === Datasets
-Sono stati definiti due oggetti Dataset per rappresentare i dati in ingresso e in uscita:
+Ho definito due oggetti Dataset per rappresentare i dati in ingresso e in uscita:
 1. *Input Dataset*: Punta a `input/moviesDB.csv`.
 #screenshot(
   "adf_dataset_input_csv.png",
@@ -36,7 +36,7 @@ Sono stati definiti due oggetti Dataset per rappresentare i dati in ingresso e i
 )
 
 == Logica di Trasformazione (Pipeline)
-L'orchestrazione è gestita dalla Pipeline `PL_Movies_ETL`.
+Ho configurato la Pipeline `PL_Movies_ETL` per gestire l'intero flusso di orchestrazione.
 
 #screenshot(
   "adf_pipeline_overview.png",
@@ -45,10 +45,10 @@ L'orchestrazione è gestita dalla Pipeline `PL_Movies_ETL`.
   "Mostrare l'orchestrazione complessiva del flusso"
 )
 
-Per applicare logiche di filtro e rinomina, utilizziamo le capacità di trasformazione (es. Copy Activity o Data Flow).
+Per applicare logiche di filtro e rinomina, ho utilizzato le capacità di trasformazione (es. Copy Activity o Data Flow).
 
 === 1. Rimappatura Colonne (Mapping)
-Nella fase di copia, le colonne originali in inglese vengono rinominate in italiano per rispettare lo standard richiesto:
+Nella fase di copia, ho rinominato le colonne originali in inglese in italiano per rispettare lo standard richiesto:
 - `Title` $->$ *Film*
 - `Genre` $->$ *Genere*
 - `Rating` $->$ *Valutazione*
@@ -61,7 +61,7 @@ Nella fase di copia, le colonne originali in inglese vengono rinominate in itali
 )
 
 === 2. Filtro Qualità (Filter)
-Viene applicata una condizione per escludere i film con valutazioni basse. Solo i record che soddisfano la condizione vengono processati.
+Ho applicato una condizione per escludere i film con valutazioni basse. Solo i record che soddisfano la condizione vengono processati.
 Espressione logica: `Valutazione > 7`.
 
 #screenshot(
@@ -72,7 +72,7 @@ Espressione logica: `Valutazione > 7`.
 )
 
 === 3. Ottimizzazione (Parallel Copy)
-Per garantire scalabilità, sono state configurate le opzioni di copia parallela (Degree of Copy Parallelism) sul Sink.
+Per garantire scalabilità, ho configurato le opzioni di copia parallela (Degree of Copy Parallelism) sul Sink.
 
 #screenshot(
   "adf_copy_parallel_settings.png",

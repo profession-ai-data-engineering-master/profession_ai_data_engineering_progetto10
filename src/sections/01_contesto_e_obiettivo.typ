@@ -1,4 +1,4 @@
-#import "../utils.typ": *
+﻿#import "../utils.typ": *
 
 = Contesto e Obiettivo
 
@@ -12,13 +12,13 @@ L'azienda deve gestire enormi volumi di dati eterogenei (lingue e formati divers
 - Preparare i dati per le piattaforme di distribuzione.
 
 == Soluzione Proposta
-È stata sviluppata una pipeline di orchestrazione dati su *Azure Data Factory (ADF)*.
-Il processo automatizzato prevede:
+Ho sviluppato una pipeline di orchestrazione dati su *Azure Data Factory (ADF)*.
+Il processo automatizzato che ho implementato prevede:
 1. Ingestione del file `moviesDB.csv` da Azure Blob Storage.
 2. Trasformazione e pulizia (rimappatura campi, filtro qualità).
 3. Salvataggio del risultato pulito su un container di destinazione.
 
-Gli obiettivi chiave sono:
+Gli obiettivi chiave che ho perseguito sono:
 - *Efficienza*: Automazione del cleaning.
 - *Qualità*: Solo film con rating > 7.
 - *Standardizzazione*: Schema unificato (Film, Genere, Valutazione).
