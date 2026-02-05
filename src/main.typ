@@ -1,40 +1,44 @@
-#import "utils.typ": screenshot-placeholder
+#import "utils.typ": *
 
 #set page(
   paper: "a4",
-  margin: (x: 1.8cm, y: 1.5cm),
+  margin: (x: 2cm, y: 2cm),
+  numbering: "1",
 )
 #set text(
   font: "New Computer Modern",
   size: 11pt,
+  lang: "it",
 )
-#set heading(numbering: "1.")
+#set heading(numbering: "1.1")
 
-#let title = "Gestione di un dataset di film mediante orchestrazione di una pipeline"
-#let authors = [
-  Federico Vita \
-  Master in Data Engineering
+// Frontespizio
+#align(center + horizon)[
+  #text(size: 24pt, weight: "bold", fill: rgb("#0078D4"))[
+    #project_title
+  ]
+  \ \ \
+  #text(size: 14pt)[Progetto di Data Engineering con Azure Data Factory]
+  \ \ \
+  #line(length: 50%, stroke: 1pt)
+  \ \ \
+  #text(size: 12pt)[
+    *Autore:* #author_name \
+    *Data:* #datetime.today().display("[day]/[month]/[year]")
+  ]
 ]
-#let date = datetime.today().display()
-
-// Title block
-#align(center, text(17pt, weight: "bold", title))
-#v(0.5em)
-#align(center, text(12pt, style: "italic", authors))
-#v(0.5em)
-#align(center, text(date))
-#v(2em)
-
-// Indice (Table of Contents)
-#show outline.entry: it => {
-  it
-  v(12pt, weak: true)
-}
-#outline(title: "Indice dei Contenuti", indent: auto)
-#v(2em)
-
 #pagebreak()
 
-// Two-column layout removed for better readability
-// #show: rest => columns(2, rest)
+// Indice
+#outline(
+  title: "Indice dei Contenuti",
+  indent: auto,
+)
+#pagebreak()
+
+// Sezioni
+#include "sections/01_contesto_e_obiettivo.typ"
+#include "sections/02_dataset_e_storage.typ"
+#include "sections/03_pipeline_adf.typ"
+#include "sections/04_output_e_verifica.typ"
 
