@@ -2,17 +2,22 @@
 
 = Output e Verifica
 
-Al termine della configurazione, ho lanciato l'esecuzione della pipeline `PL_Movies_ETL` per testarne il funzionamento.
+Al termine della configurazione, ho lanciato l'esecuzione della pipeline `pl_movies_transform` per testarne il funzionamento.
 
 == Esecuzione della Pipeline (Debug & Trigger)
-1.  All'interno del canvas della pipeline, ho cliccato sul pulsante *Add trigger* in alto e poi (opzionalmente) su *Trigger now* per un'esecuzione immediata, oppure ho utilizzato la modalità *Debug* per un test rapido.
-2.  Ho atteso che il processo iniziasse e spostato l'attenzione sulla scheda *Output* in basso.
-3.  Ho monitorato lo stato di avanzamento fino al completamento.
+1.  In Azure Data Factory Studio, dal menu laterale sinistro, ho cliccato su *Author*.
+2.  Ho aperto la pipeline `pl_movies_transform`.
+3.  Nel canvas, in alto, ho cliccato su *Add trigger*.
+4.  Ho selezionato *Trigger now*.
+5.  Nel pannello di conferma ho lasciato i default (nessun parametro richiesto) e ho cliccato su *OK*.
+6.  Ho atteso l'avvio dell'esecuzione e ho osservato la tab *Output* in basso per vedere l'Activity Run dell'attività `copy_movies_filtered`.
 
 Come verifica finale dell'esecuzione:
-1.  Nel menu laterale sinistro ho cliccato sull'icona del monitor (*Monitor*).
-2.  Sotto *Pipeline runs*, ho individuato la mia esecuzione più recente.
-3.  Ho constatato che lo stato fosse *Succeeded* (spunta verde).
+1.  Nel menu laterale sinistro ho cliccato su *Monitor*.
+2.  In *Pipeline runs* ho individuato l'esecuzione più recente della pipeline `pl_movies_transform`.
+3.  Ho cliccato sulla riga dell'esecuzione e ho verificato:
+  -   *Status*: `Succeeded`
+  -   presenza dell'Activity Run `copy_movies_filtered` in stato `Succeeded`
 
 #screenshot(
   "adf_pipeline_run_succeeded.png",
@@ -24,10 +29,10 @@ Come verifica finale dell'esecuzione:
 == Verifica del File di Output
 Per confermare che i dati fossero stati effettivamente trasformati e scritti, sono tornato su Azure Portal.
 
-1.  Ho navigato nuovamente nel mio Storage Account `cinedata...`.
-2.  Ho aperto la sezione *Containers*.
+1.  Nel Portale di Azure ho aperto lo Storage Account `stcinedataproject` (Resource Group `rg-cinedata-project`, Region `West Europe`).
+2.  Nel menu laterale ho cliccato su *Containers*.
 3.  Ho cliccato sul container `output`.
-4.  Ho verificato la presenza di un nuovo file CSV (spesso nominato con un GUID o `part-0000...` a meno di configurazioni specifiche nel Sink).
+4.  Ho verificato la presenza del file `movies_filtered.csv`.
 
 #screenshot(
   "blob_container_output_filled.png",
@@ -42,7 +47,7 @@ Per essere certo che la logica ETL (Rinomina + Filtro) fosse corretta:
 1.  Ho cliccato sul file generato.
 2.  Ho selezionato la tab *Edit* (o *Preview*) per visualizzare le prime righe del file.
 3.  Ho controllato l'Header: le colonne ora si chiamano `Film`, `Genere`, `Valutazione`.
-4.  Ho controllato i Dati: scorrendo le righe, ho notato che la colonna `Valutazione` contiene solo valori superiori a 7 (es. 8, 9, 10). I film con voti 1-7 sono spariti.
+4.  Ho controllato i Dati: scorrendo le righe, ho verificato che la colonna `Valutazione` contenesse solo valori superiori a 7.
 
 #screenshot(
   "output_csv_preview.png",
