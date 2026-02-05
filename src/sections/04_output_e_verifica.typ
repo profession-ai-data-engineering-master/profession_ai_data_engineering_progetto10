@@ -2,10 +2,17 @@
 
 = Output e Verifica
 
-Al termine dell'esecuzione della pipeline `PL_Movies_ETL`, ho verificato il successo dell'operazione e la correttezza dei risultati.
+Al termine della configurazione, ho lanciato l'esecuzione della pipeline `PL_Movies_ETL` per testarne il funzionamento.
 
-== Esecuzione della Pipeline
-Innanzitutto, dal monitoraggio di Azure Data Factory, ho confermato che la pipeline fosse terminata con stato *Succeeded*.
+== Esecuzione della Pipeline (Debug & Trigger)
+1.  All'interno del canvas della pipeline, ho cliccato sul pulsante *Add trigger* in alto e poi (opzionalmente) su *Trigger now* per un'esecuzione immediata, oppure ho utilizzato la modalità *Debug* per un test rapido.
+2.  Ho atteso che il processo iniziasse e spostato l'attenzione sulla scheda *Output* in basso.
+3.  Ho monitorato lo stato di avanzamento fino al completamento.
+
+Come verifica finale dell'esecuzione:
+1.  Nel menu laterale sinistro ho cliccato sull'icona del monitor (*Monitor*).
+2.  Sotto *Pipeline runs*, ho individuato la mia esecuzione più recente.
+3.  Ho constatato che lo stato fosse *Succeeded* (spunta verde).
 
 #screenshot(
   "adf_pipeline_run_succeeded.png",
@@ -14,8 +21,13 @@ Innanzitutto, dal monitoraggio di Azure Data Factory, ho confermato che la pipel
   "Dimostrare esecuzione end-to-end corretta"
 )
 
-== Verifica dell'Output
-Accedendo al container `output` via Azure Portal, ho verificato la presenza del file elaborato.
+== Verifica del File di Output
+Per confermare che i dati fossero stati effettivamente trasformati e scritti, sono tornato su Azure Portal.
+
+1.  Ho navigato nuovamente nel mio Storage Account `cinedata...`.
+2.  Ho aperto la sezione *Containers*.
+3.  Ho cliccato sul container `output`.
+4.  Ho verificato la presenza di un nuovo file CSV (spesso nominato con un GUID o `part-0000...` a meno di configurazioni specifiche nel Sink).
 
 #screenshot(
   "blob_container_output_filled.png",
@@ -24,10 +36,13 @@ Accedendo al container `output` via Azure Portal, ho verificato la presenza del 
   "Dimostrare il risultato finale della pipeline"
 )
 
-== Controllo Qualità e Contenuto
-Aprendo l'anteprima del file (o scaricandolo), ho confermato che la trasformazione è avvenuta secondo i requisiti:
-1. *Header*: Le colonne sono state rinominate correttamente in *Film*, *Genere*, *Valutazione*.
-2. *Filtro*: Tutte le righe visibili presentano una *Valutazione* superiore a 7.
+== Controllo Qualità Contenuto
+Per essere certo che la logica ETL (Rinomina + Filtro) fosse corretta:
+
+1.  Ho cliccato sul file generato.
+2.  Ho selezionato la tab *Edit* (o *Preview*) per visualizzare le prime righe del file.
+3.  Ho controllato l'Header: le colonne ora si chiamano `Film`, `Genere`, `Valutazione`.
+4.  Ho controllato i Dati: scorrendo le righe, ho notato che la colonna `Valutazione` contiene solo valori superiori a 7 (es. 8, 9, 10). I film con voti 1-7 sono spariti.
 
 #screenshot(
   "output_csv_preview.png",
@@ -36,8 +51,11 @@ Aprendo l'anteprima del file (o scaricandolo), ho confermato che la trasformazio
   "Verifica rimappatura e filtraggio"
 )
 
-== Verifica Metadata
-Infine, ho controllato le proprietà del blob generato per assicurare che i metadati di sistema fossero coerenti e preservati.
+== Controllo Metadata
+Infine, ho voluto verificare che i metadati di sistema fossero stati preservati o correttamente rigenerati.
+
+1.  Sempre nella vista di dettaglio del blob di output, ho cliccato sulla tab *Properties*.
+2.  Ho esaminato i campi standard.
 
 #screenshot(
   "output_file_properties_metadata.png",
@@ -47,8 +65,8 @@ Infine, ho controllato le proprietà del blob generato per assicurare che i meta
 )
 
 #note_box[
-  *Esito Test*: Il test ha confermato che la pipeline filtra correttamente i film con voto <= 7 e produce un output schema-compliant.
+  *Esito Test*: Il test ha avuto successo completo. La pipeline filtra correttamente i dati e produce un output conforme alle specifiche di CineData Solutions.
 ]
 
 == Conclusioni
-Con questa pipeline ho dimostrato di poter automatizzare il flusso di pulizia e traduzione, riducendo l'intervento manuale e garantendo la qualità del dato per i processi a valle.
+Con questo progetto ho dimostrato la capacità di orchestrare un flusso di dati completo su Azure, partendo dall'ingestione raw fino alla produzione di un dataset pulito e pronto per il business, utilizzando strumenti serverless e scalabili come Data Factory e Blob Storage.
