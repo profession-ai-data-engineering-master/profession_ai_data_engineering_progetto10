@@ -29,7 +29,7 @@ Come verifica finale dell'esecuzione:
 == Verifica del File di Output
 Per confermare che i dati fossero stati effettivamente trasformati e scritti, sono tornato su Azure Portal.
 
-1.  Nel Portale di Azure ho aperto lo Storage Account `stcinedataproject` (Resource Group `rg-cinedata-project`, Region `West Europe`).
+1.  Nel Portale di Azure ho aperto lo Storage Account `stcinedataproject` (Resource Group `rg-cinedata-project`, Region `(Europe) Italy North`).
 2.  Nel menu laterale ho cliccato su *Containers*.
 3.  Ho cliccato sul container `output`.
 4.  Ho verificato la presenza del file `movies_filtered.csv`.

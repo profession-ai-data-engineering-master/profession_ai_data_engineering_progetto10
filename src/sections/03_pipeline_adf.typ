@@ -5,12 +5,12 @@
 Dopo aver preparato lo storage, ho configurato l'ambiente di orchestrazione utilizzando Azure Data Factory (ADF).
 
 == Resource Group (rg-cinedata-project)
-Per prima cosa ho creato il Resource Group `rg-cinedata-project`, selezionando la regione `West Europe`, in modo da raggruppare tutte le risorse del progetto in un unico contenitore logico.
+Per prima cosa ho creato il Resource Group `rg-cinedata-project`, selezionando la regione `(Europe) Italy North`, in modo da raggruppare tutte le risorse del progetto in un unico contenitore logico.
 
 Quando ho creato le risorse di questo capitolo, ho sempre selezionato:
 
 - *Resource group*: `rg-cinedata-project`
-- *Region*: `West Europe`
+- *Region*: `(Europe) Italy North`
 
 == Creazione della Data Factory
 1.  Nel Portale di Azure, nella barra di ricerca in alto, ho digitato `Data factories` e ho selezionato il servizio *Data factories*.
@@ -19,7 +19,7 @@ Quando ho creato le risorse di questo capitolo, ho sempre selezionato:
   -   *Subscription*: ho selezionato la mia sottoscrizione attiva.
   -   *Resource group*: ho selezionato `rg-cinedata-project`.
   -   *Name*: ho inserito `adf-cinedata-project`.
-  -   *Region*: ho selezionato `West Europe`.
+  -   *Region*: ho selezionato `(Europe) Italy North`.
 4.  Ho cliccato su *Review + create*.
 5.  Ho cliccato su *Create*.
 6.  Al termine del deployment ho cliccato su *Go to resource*.
@@ -88,20 +88,94 @@ Ho definito due oggetti Dataset per istruire ADF su come leggere e scrivere i da
 Alla fine della creazione dei dataset ho cliccato su *Publish all* per salvare.
 
 == Creazione del Data Flow (Filtro Valutazione > 7 + Rinomina)
-Ho creato un Mapping Data Flow perché io ho applicato un filtro riga-per-riga e una rinomina colonne prima di scrivere l'output.
+Ho creato (e poi ho rifinito) il Mapping Data Flow `df_movies_transform` per fare una pulizia *ripetibile* del CSV `input/moviesDB.csv` (header anomali, titoli con virgole/virgolette, rating non sempre numerico), filtrare solo le righe con Valutazione > 7 e produrre l'output `output/movies_filtered.csv` con le sole colonne finali `Film`, `Genere`, `Valutazione`.
 
-1.  In *Author* ho cliccato su *Data flows*.
-2.  Ho cliccato su *+* e ho selezionato *Mapping data flow*.
-3.  Nel campo *Name* ho inserito `df_movies_transform`.
-4.  Ho aggiunto una trasformazione *Source* e ho selezionato il dataset `ds_movies_input`.
-5.  Ho aggiunto una trasformazione *Filter* e, nel campo dell'espressione, ho inserito `toInteger(Rating) > 7`.
-6.  Ho aggiunto una trasformazione *Select* e ho configurato:
-  -   `Title` → `Film`
-  -   `genres` → `Genere`
-  -   `Rating` → `Valutazione`
-  -   rimozione delle colonne non richieste
-7.  Ho aggiunto una trasformazione *Sink* e ho selezionato il dataset `ds_movies_output`.
-8.  Ho cliccato su *Publish all*.
+=== SOURCE (lettura CSV)
+1.  In ADF Studio ho cliccato nel menu laterale sinistro su *Author*.
+2.  Nel pannello di sinistra ho cliccato su *Data flows* per vedere l'elenco dei Data Flow.
+3.  Ho cliccato sul Data Flow `df_movies_transform` per aprirlo (se non era ancora stato creato, ho cliccato su *+* e ho scelto *Mapping data flow*, poi ho scritto `df_movies_transform` nel campo *Name*).
+4.  Nel canvas ho cliccato sul box *Source* (a sinistra) per aprire le sue proprietà nel pannello inferiore.
+5.  Nella tab *Source settings* ho cliccato sul menu a tendina *Source dataset*.
+6.  Ho selezionato `ds_movies_input`.
+7.  Ho controllato che il dataset `ds_movies_input` puntasse al percorso `input/moviesDB.csv` (lo verifico dal nome dataset e dal file path configurato nel dataset).
+8.  Nella tab *Projection* della *Source* ho cliccato su *Import projection* per leggere lo schema dal file.
+9.  Ho verificato che il separatore fosse la virgola e che la prima riga fosse interpretata come intestazione (queste impostazioni sono quelle definite nel dataset DelimitedText, quindi controllo che la proiezione mostri le colonne con nomi coerenti e non tutte come `column1`, `column2`, ...).
+10. Ho attivato il toggle *Data flow debug* nella barra in alto (se era spento), ho atteso che lo stato passasse a *Running* e poi sono tornato sul canvas del Data Flow.
+11. Sono tornato sulla *Source* e ho aperto la tab *Data preview*.
+12. Ho cliccato su *Refresh* per caricare un'anteprima.
+13. Ho controllato nell'anteprima che i titoli con virgole e virgolette fossero letti nella colonna del titolo e non “spezzassero” la riga (se vedo colonne spostate, significa che le virgolette non sono state interpretate correttamente nel parsing del CSV).
+
+=== DERIVED COLUMN (NUOVO – pulizia Rating)
+Questo passaggio è necessario perché la colonna `Rating` nel CSV è una stringa e può contenere valori non numerici: se io provo a convertirla direttamente e poi la confronto con `> 7`, rischio errori logici (valori sporchi) e risultati incoerenti (righe scartate o incluse in modo errato).
+
+1.  Nel canvas ho cliccato sul simbolo *+* accanto alla *Source* (oppure sulla freccia in uscita della *Source*).
+2.  Nel menu delle trasformazioni ho cliccato su *Derived Column*.
+3.  Nel pannello delle proprietà ho cliccato sul nome della trasformazione e ho scritto `dc_rating_cleanup`.
+4.  Nella griglia delle colonne derivate ho cliccato su *+ Add* (o *Add column*) per aggiungere una nuova regola.
+5.  Nel campo *Column* ho inserito `Rating_clean`.
+6.  Nel campo dell'espressione ho cliccato su *Open expression builder* e ho inserito `trim(toString(Rating))`, poi ho cliccato su *Save*.
+7.  Ho cliccato di nuovo su *+ Add* per aggiungere la seconda regola.
+8.  Nel campo *Column* ho inserito `Rating_num`.
+9.  Nel campo dell'espressione ho aperto l'expression builder e ho inserito:
+    - `iif(isMatch(trim(toString(Rating)), '^[0-9]+(\\.[0-9]+)?$'), toDouble(trim(toString(Rating))), null())`
+10. Ho cliccato su *Save*.
+11. Ho verificato che `Rating_num` fosse un numero (double) e che, quando il valore di `Rating` era sporco o vuoto, `Rating_num` risultasse `null`.
+
+#screenshot(
+  "adf_derived_column_rating_clean.png",
+  "Derived Column: pulizia e conversione sicura del Rating",
+  "ADF -> Data Flow -> Derived Column",
+  "Mostrare come ho creato Rating_clean e Rating_num per gestire valori non numerici"
+)
+
+=== FILTER (aggiornato)
+1.  Nel canvas ho cliccato sul simbolo *+* dopo `dc_rating_cleanup`.
+2.  Ho cliccato su *Filter*.
+3.  Nel pannello delle proprietà ho rinominato la trasformazione in `fl_rating_gt_7`.
+4.  Nel campo dell'espressione del filtro ho cliccato su *Open expression builder*.
+5.  Ho inserito l'espressione `!isNull(Rating_num) && Rating_num > 7`.
+6.  Ho cliccato su *Save*.
+7.  Ho scelto questo ordine (prima `!isNull(Rating_num)` e poi `Rating_num > 7`) perché la comparazione `> 7` ha senso solo quando il valore è davvero numerico, quindi io escludo prima le righe “sporche” che diventano `null`.
+
+=== SELECT (pulizia schema)
+In questa fase ho ripulito lo schema, ho identificato la vera colonna dei generi anche se l'header nel CSV era anomalo (es. `genresgenregenre`) e ho rinominato in modo esplicito le tre colonne finali richieste.
+
+1.  Nel canvas ho cliccato sul simbolo *+* dopo `fl_rating_gt_7`.
+2.  Ho cliccato su *Select*.
+3.  Nel pannello delle proprietà ho rinominato la trasformazione in `sl_columns_final`.
+4.  Nella tab del *Select* ho guardato l'elenco delle colonne in ingresso.
+5.  Per capire qual era la colonna dei generi, ho cercato la colonna che conteneva la parola `genres` nel nome (anche se ripetuta) e ho verificato dall'anteprima che i valori fossero coerenti (liste di generi, non numeri e non date).
+6.  Nella lista colonne ho lasciato selezionate solo queste tre:
+    - la colonna del titolo (`Title`)
+    - la colonna dei generi (es. `genresgenregenre` oppure `genres` in base al CSV)
+    - la colonna numerica ripulita (`Rating_num`)
+7.  Per tutte le altre colonne ho cliccato sull'icona di rimozione (cestino) per eliminarle dallo schema in uscita.
+8.  Nella stessa tab ho rinominato in modo esplicito le colonne di output:
+    - sulla riga di `Title` ho cliccato nel campo del nome di output e ho scritto `Film`
+    - sulla riga della colonna generi ho scritto `Genere`
+    - sulla riga di `Rating_num` ho scritto `Valutazione`
+9.  Ho verificato che in uscita rimanessero *solo* `Film`, `Genere`, `Valutazione` e che i tipi fossero coerenti (in particolare `Valutazione` numerica).
+
+#screenshot(
+  "adf_select_columns_cleanup.png",
+  "Select: scelta colonne reali + rinomina finale (Film, Genere, Valutazione)",
+  "ADF -> Data Flow -> Select",
+  "Mostrare come ho tenuto solo Title, colonna generi e Rating_num e ho rimosso il resto"
+)
+
+=== SINK (output)
+1.  Nel canvas ho cliccato sul simbolo *+* dopo `sl_columns_final`.
+2.  Ho cliccato su *Sink*.
+3.  Nel pannello delle proprietà ho cliccato sulla tab *Sink settings*.
+4.  Nel campo *Sink dataset* ho aperto il menu a tendina e ho selezionato `ds_movies_output`.
+5.  Ho scelto di *non* importare lo schema direttamente dal blob di destinazione perché il file `output/movies_filtered.csv` potrebbe non esistere ancora la prima volta: ho usato lo schema in uscita dal *Select* come schema autorevole.
+6.  Nella tab *Settings* del *Sink* ho abilitato l'opzione *Output to single file* (o equivalente) perché volevo ottenere un singolo file CSV coerente e facile da verificare, invece di più file partizionati con nomi generati.
+7.  Ho verificato che l'output mantenesse l'intestazione (prima riga con i nomi colonna), così nel file finale compaiono `Film,Genere,Valutazione`.
+
+=== VALIDAZIONE
+1.  Nella barra in alto di ADF Studio ho cliccato su *Validate* (o *Validate all*).
+2.  Ho controllato nel pannello dei messaggi che non ci fossero errori (in particolare errori di espressione nel *Derived Column* o di colonne mancanti nel *Select*).
+3.  Ho cliccato su *Publish all* e ho atteso la conferma di pubblicazione completata.
 
 #screenshot(
   "adf_dataset_output_csv.png",
