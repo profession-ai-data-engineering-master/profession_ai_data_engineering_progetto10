@@ -3,7 +3,7 @@
 = Dataset e Storage
 
 == Resource Group (rg-cinedata-project)
-Per prima cosa ho creato un nuovo Resource Group denominato `rg-cinedata-project`, selezionando la regione `West Europe`, in modo da raggruppare tutte le risorse del progetto in un unico contenitore logico.
+Per prima cosa ho creato un nuovo Resource Group denominato `rg-cinedata-project`, selezionando la regione `(Europe) Italy North`, in modo da raggruppare tutte le risorse del progetto in un unico contenitore logico.
 
 1.  Ho effettuato l'accesso al #link("https://portal.azure.com")[Portale di Azure].
 2.  Nella barra di ricerca in alto ho digitato `Resource groups` e ho selezionato il servizio *Resource groups*.
@@ -11,7 +11,7 @@ Per prima cosa ho creato un nuovo Resource Group denominato `rg-cinedata-project
 4.  Nella scheda *Basics* ho compilato i campi:
   -   *Subscription*: ho selezionato la mia sottoscrizione attiva.
   -   *Resource group*: ho inserito `rg-cinedata-project`.
-  -   *Region*: ho selezionato `West Europe`.
+  -   *Region*: ho selezionato `(Europe) Italy North`.
 5.  Ho cliccato su *Review + create* e poi su *Create*.
 
 == Il Dataset
@@ -27,7 +27,7 @@ Ho creato uno Storage Account dedicato al progetto, nello stesso Resource Group 
   -   *Subscription*: la mia sottoscrizione attiva.
   -   *Resource group*: ho selezionato `rg-cinedata-project`.
   -   *Storage account name*: ho inserito `stcinedataproject`.
-  -   *Region*: ho selezionato `West Europe`.
+  -   *Region*: ho selezionato `(Europe) Italy North`.
   -   *Performance*: ho selezionato `Standard`.
   -   *Redundancy*: ho selezionato `LRS`.
 4.  Ho lasciato le impostazioni non richieste ai valori di default e ho verificato che fossero abilitati:
