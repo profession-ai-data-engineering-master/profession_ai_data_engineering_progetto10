@@ -115,7 +115,7 @@ Per filtrare le righe, ho dovuto assicurarmi che venissero processati solo i fil
 Nel caso di semplice Copy Activity, spesso non c'è un filtro "WHERE" diretto sui CSV senza usare Data Flow o query SQL.
 *Supponendo l'uso di Data Flow per il filtro preciso descritto nel progetto:*
 
-1.  Ho deciso di utilizzare un **Data Flow** per implementare la logica `Valutazione > 7`.
+1.  Ho deciso di utilizzare un *Data Flow* per implementare la logica `Valutazione > 7`.
 2.  Ho creato un nuovo Data Flow denominato `DF_Filter_Movies`.
 3.  Ho aggiunto una *Source* puntando a `DS_Movies_Input`.
 4.  Ho aggiunto una trasformazione *Filter*. Nell'expression builder ho inserito: `toInteger(Rating) > 7`.
@@ -124,7 +124,7 @@ Nel caso di semplice Copy Activity, spesso non c'è un filtro "WHERE" diretto su
 7.  Sono tornato alla Pipeline e ho sostituito la Copy Activity con una *Data Flow Activity*, selezionando `DF_Filter_Movies`.
 
 *(Se invece ho mantenuto la Copy Activity per semplicità come da screenshot placeholder precedenti, descrivo la configurazione simulata o l'uso di query)*:
-Per questo progetto, ho mantenuto la struttura con **Data Flow** come best practice per il filtraggio.
+Per questo progetto, ho mantenuto la struttura con *Data Flow* come best practice per il filtraggio.
 
 #screenshot(
   "adf_filter_rating_gt_7.png",
