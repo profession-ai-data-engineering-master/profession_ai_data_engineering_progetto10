@@ -139,13 +139,6 @@ In questo passaggio normalizzo i titoli in formato catalogo, spostando l'articol
 
 *Obiettivo*: creare/aggiornare la colonna `Film_clean` nella Derived Column dedicata ai titoli (`dcTitleCleanup`).
 
-*Regex obbligatoria* (concettuale):
-- Pattern: `^(.+),\s(The|A|An|L')(\s*\(.*\))?$`
-- Gruppi:
-  - `$1` = titolo base
-  - `$2` = articolo
-  - `$3` = parentesi opzionali (incluse)
-
 1.  Nel canvas ho cliccato sul simbolo *+* dopo `flRatingGt7`.
 2.  Nel menu delle trasformazioni ho cliccato su *Derived Column*.
 3.  Nel pannello delle proprietà ho rinominato la trasformazione in `dcTitleCleanup`.
@@ -257,6 +250,134 @@ Con gli oggetti pronti, ho costruito la pipeline di orchestrazione.
   image("../assets/adf_pipeline_overview.png", width: 90%),
   caption: "Mostrare l'orchestrazione complessiva del flusso",
 )
+
+=== Snippet json
+
+==== pl_movies_transform
+
+```json
+{
+    "name": "pl_movies_transform",
+    "properties": {
+        "activities": [
+            {
+                "name": "copy_movies_filtered",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "df_movies_transform",
+                        "type": "DataFlowReference"
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            }
+        ],
+        "annotations": [],
+        "lastPublishTime": "2026-02-06T12:13:16Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}
+```
+==== df_movies_transform
+
+```json
+{
+    "name": "df_movies_transform",
+    "properties": {
+        "type": "MappingDataFlow",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "ds_movies_input",
+                        "type": "DatasetReference"
+                    },
+                    "name": "srcMovies"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "ds_movies_output",
+                        "type": "DatasetReference"
+                    },
+                    "name": "snkMoviesFiltered"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "dcRatingCleanup"
+                },
+                {
+                    "name": "flRatingGt7"
+                },
+                {
+                    "name": "slColumnsFinal"
+                },
+                {
+                    "name": "dcTitleCleanup"
+                }
+            ],
+            "scriptLines": [
+                "source(output(",
+                "          movies as string,",
+                "          Title as string,",
+                "          genresgenregenre as string,",
+                "          YEAR as string,",
+                "          Rating as string",
+                "     ),",
+                "     allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     ignoreNoFilesFound: false) ~> srcMovies",
+                "srcMovies derive(Rating_clean = trim(toString(Rating)),",
+                "          Rating_num = iif(regexMatch(trim(toString(Rating)), '^[0-9]+(\\\\.[0-9]+)?$'), toInteger(toDouble(trim(toString(Rating)))), toInteger(null()))) ~> dcRatingCleanup",
+                "dcRatingCleanup filter(!isNull(Rating_num) && Rating_num > 7) ~> flRatingGt7",
+                "dcTitleCleanup select(mapColumn(",
+                "          Id = movies,",
+                "          Film = Film_clean,",
+                "          Genere = genresgenregenre,",
+                "          Valutazione = Rating_num",
+                "     ),",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true) ~> slColumnsFinal",
+                "flRatingGt7 derive(Film_clean = iif(\r",
+                "  endsWith(Title, \", L'\"),\r",
+                "  concat(\"L'\", trim(substring(Title, 1, length(Title) - 4))),\r",
+                "  iif(\r",
+                "    regexMatch(Title, '^(.+),\\\\s(The|A|An)(\\\\s*\\\\(.*\\\\))?$'),\r",
+                "    concat(\r",
+                "      regexExtract(Title, '^(.+),\\\\s(The|A|An)(\\\\s*\\\\(.*\\\\))?$', 2),\r",
+                "      ' ',\r",
+                "      regexExtract(Title, '^(.+),\\\\s(The|A|An)(\\\\s*\\\\(.*\\\\))?$', 1),\r",
+                "      coalesce(regexExtract(Title, '^(.+),\\\\s(The|A|An)(\\\\s*\\\\(.*\\\\))?$', 3), '')\r",
+                "    ),\r",
+                "    Title\r",
+                "  )\r",
+                ")) ~> dcTitleCleanup",
+                "slColumnsFinal sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     partitionFileNames:['movies_filtered.csv'],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> snkMoviesFiltered"
+            ]
+        }
+    }
+}
+```
 
 === Validazione e Publish
 1.  Nel menu superiore della pipeline ho cliccato su *Validate*.
