@@ -19,11 +19,9 @@ Come verifica finale dell'esecuzione:
   -   *Status*: `Succeeded`
   -   presenza dell'Activity Run `copy_movies_filtered` in stato `Succeeded`
 
-#screenshot(
-  "adf_pipeline_run_succeeded.png",
-  "Pipeline run in stato 'Succeeded'",
-  "Azure Data Factory -> Monitor -> Pipeline runs",
-  "Dimostrare esecuzione end-to-end corretta"
+#figure(
+  image("../assets/adf_monitor_pipeline_run_succeeded.png", width: 90%),
+  caption: "Monitor: run della pipeline pl_movies_transform in stato Succeeded",
 )
 
 == Verifica del File di Output
@@ -34,11 +32,9 @@ Per confermare che i dati fossero stati effettivamente trasformati e scritti, so
 3.  Ho cliccato sul container `output`.
 4.  Ho verificato la presenza del file `movies_filtered.csv`.
 
-#screenshot(
-  "blob_container_output_filled.png",
-  "Container Output con file risultante",
-  "Azure Portal -> Containers -> Output",
-  "Dimostrare il risultato finale della pipeline"
+#figure(
+  image("../assets/blob_container_output_filled.png", width: 90%),
+  caption: "Container Output con file risultante",
 )
 
 == Controllo Qualità Contenuto
@@ -49,11 +45,9 @@ Per essere certo che la logica ETL (Rinomina + Filtro) fosse corretta:
 3.  Ho controllato l'Header: le colonne ora si chiamano `Film`, `Genere`, `Valutazione`.
 4.  Ho controllato i Dati: scorrendo le righe, ho verificato che la colonna `Valutazione` contenesse solo valori superiori a 7.
 
-#screenshot(
-  "output_csv_preview.png",
-  "Preview del file CSV di output con sole colonne Film, Genere, Valutazione",
-  "Azure Portal -> Output -> file -> Edit/Preview",
-  "Verifica rimappatura e filtraggio"
+#figure(
+  image("../assets/output_csv_preview.png", width: 90%),
+  caption: "Preview del file CSV di output con sole colonne Id, Film, Genere, Valutazione",
 )
 
 == Controllo Metadata
@@ -62,11 +56,9 @@ Infine, ho voluto verificare che i metadati di sistema fossero stati preservati 
 1.  Sempre nella vista di dettaglio del blob di output, ho cliccato sulla tab *Properties*.
 2.  Ho esaminato i campi standard.
 
-#screenshot(
-  "output_file_properties_metadata.png",
-  "Proprietà del file di output con metadata preservati",
-  "Azure Portal -> Output -> file -> Properties",
-  "Dimostrare la preservazione dei metadata"
+#figure(
+  image("../assets/blob_output_file_properties.png", width: 90%),
+  caption: "Blob Storage: proprietà del file movies_filtered.csv (Last modified, Content-Type, dimensione) dopo il run",
 )
 
 #note_box[
